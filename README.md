@@ -30,7 +30,8 @@ Newcomers should read in this order:
 | 6 | [Language and build strategy](analysis/05-language-and-build-strategy.md) | Which language does which job, and how it all compiles |
 | 7 | [Performance model](analysis/06-performance-model.md) | The budgets we hold ourselves to |
 | 8 | [Risk register](analysis/07-risk-register.md) | What is most likely to kill this project |
-| 9 | [Roadmap](analysis/08-roadmap.md) | Sequencing, in date-based milestones |
+| 9 | [Procedural generation](analysis/09-procedural-generation.md) | Why this is a programming-first engine, and what that guarantees |
+| 10 | [Roadmap](analysis/08-roadmap.md) | Sequencing, in date-based milestones |
 
 ## Decision records
 

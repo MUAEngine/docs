@@ -103,6 +103,24 @@ Priority: **M** = must have for the first milestone, **S** = should have,
 
 ---
 
+### Procedural generation
+
+See [procedural generation](09-procedural-generation.md) for the reasoning.
+
+| ID | Requirement | Pri |
+|----|-------------|-----|
+| FR-70 | Deterministic PRNG with a fixed, documented algorithm and splittable streams | M |
+| FR-71 | Coherent noise, 1D–3D, as a pure function of seed and coordinate | M |
+| FR-72 | Fractal noise with configurable octaves, frequency, persistence, lacunarity | M |
+| FR-73 | Mesh construction with correct normal generation and validation | M |
+| FR-74 | Chunked generation whose seams match whole-field generation exactly | M |
+| FR-75 | Gradient (simplex) noise, alongside value noise rather than replacing it | S |
+| FR-76 | GPU-accelerated noise through the compute abstraction | C |
+| FR-77 | Chunk streaming with budget and eviction policy | C |
+| FR-78 | Erosion, biome and river generation | W |
+
+---
+
 ## Explicitly deferred
 
 Networking (FR-60+), scripting bindings beyond the raw ABI, console backends,

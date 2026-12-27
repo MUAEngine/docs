@@ -61,6 +61,13 @@ Public repositories contain no credentials, no personal data, no private keys,
 no internal endpoints. Enforced by policy, by `.gitignore`, and by a local
 pre-push scan. See [security policy](../process/security.md).
 
+### G9 — Programming-first, with procedural generation built in
+Code is the authoritative description of content, not a scene file. Procedural
+generation lives in the core runtime, and every generator is a pure function of
+its seed — same seed, bit-identical output, on every thread and platform. A
+world is storable as eight bytes. See
+[procedural generation](09-procedural-generation.md).
+
 ---
 
 ## Non-goals
