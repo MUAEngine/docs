@@ -21,6 +21,33 @@ Every milestone must end in something a person can run. A milestone that
 delivers only infrastructure has failed, regardless of how much infrastructure
 it delivered (risk R1).
 
+Checkbox legend: `[x]` done, `[ ]` not started, **`[~]` partly done** — with the
+part that is missing named, because "in progress" on its own tells a reader
+nothing they can act on.
+
+---
+
+## Where the project actually is · 2026-12-27
+
+Measured by running the gates, not estimated.
+
+| | |
+|---|---|
+| Repositories | 15 — 13 public, 2 private |
+| Rust | ~28,000 lines |
+| C / C++ / CUDA | ~630 lines |
+| Tests | **592 passing, 0 failing, 0 ignored** |
+| Runs today | `spin`, `triangle`, `terrain` (CPU **and** GL), `window` (GL, on screen), `obj_viewer` |
+| Graphics backends | `null`, `cpu`, `gl`, `vulkan` working · `metal`, `d3d12` stubs |
+| Blocking the next milestone | no asset system, no textures, no glTF |
+| Blocking `2027.09` | no Mac, no Windows machine |
+
+The honest summary of the first fortnight: **most of `2027.03` and half of
+`2027.06` arrived early, and two things that were listed as unscheduled
+(physics, audio) exist** — while two items from `2027.01` are still open. The
+plan was wrong in both directions at once, which is the normal case and the
+reason this document records dates rather than hiding them.
+
 ---
 
 ## `2026.12` — Foundation · *shipped 2026-12-27*
@@ -53,9 +80,9 @@ abstractions before they calcify (risk R10).
 - [x] `core`: `mua-procgen` — deterministic noise, PRNG, mesh generation
 - [x] `render`: `mua-rhi` traits, `null` backend, **and a software rasterizer**
 - [x] `samples`: `spin`, `triangle`, `terrain` — all self-verifying
+- [x] `native`: Linux platform shim — X11 window and events (`mua-platform`)
 - [ ] `core`: deferred structural change via command buffers
 - [ ] `core`: work-stealing scheduler with dependency edges
-- [ ] `native`: Linux platform shim behind the C ABI
 
 **Runnable artifact:** `make run-spin` prints a frame-time histogram for
 100,000 entities. No pixels yet, deliberately — this milestone tests the core,
@@ -66,23 +93,26 @@ have to be good numbers. They have to exist, so that
 [the performance model](06-performance-model.md) stops being a guess.
 
 **Status, 2026-12-27:** the numbers exist, and they are not good — 1 M entities
-cost 19.7 ms single-threaded against a 4 ms budget, 5.4 ms across 15 workers.
-Recorded in the
+cost 19.7 ms single-threaded against a 4 ms budget, later 8.89 ms after the ECS
+column-clone bug was found. Both against a 4 ms budget, which is not being
+relaxed to match. Recorded in the
 [performance model](06-performance-model.md#first-measurements--2026-12-27).
-The budget is not being relaxed to match. Scope delivered ahead of plan
-(a working rasterizer and procedural generation were not in this milestone);
-scope behind plan is the platform shim and the real scheduler.
+
+Scope delivered ahead of plan: a working software rasterizer, procedural
+generation, and the platform shim. Scope still behind plan: command buffers and
+the work-stealing scheduler — both deferred deliberately, because nothing has
+yet needed them enough to justify designing them around a guess.
 
 ---
 
 ## `2027.03` — First triangle
 
-- [ ] `render`: Vulkan backend — device, swapchain, pipeline, command recording
-- [ ] `render`: frame graph — declare, compile, execute; automatic barriers
-- [ ] `core`: shader compilation to SPIR-V with an on-disk artifact cache
-- [ ] `gui`: immediate-mode core emitting backend-agnostic draw commands
+- [~] `render`: Vulkan backend — device, pipeline, command recording ✅; **swapchain not written**
+- [~] `render`: frame graph — declare, compile, execute ✅; barriers are conservative, not yet derived from pass declarations
+- [~] `core`: shader compilation to SPIR-V ✅ (`naga`, at build time); **no on-disk artifact cache**
+- [x] `gui`: immediate-mode core emitting backend-agnostic draw commands
 - [ ] `core`: profiler with chrome-trace export
-- [ ] `samples`: `triangle`, and `cubes` — 50,000 instanced draws
+- [~] `samples`: `triangle` ✅, `window` ✅ (not planned); `cubes` — 50,000 instanced draws, not written
 
 **Runnable artifact:** a window with geometry in it, a debug overlay, and a
 profiler trace you can open.
@@ -90,16 +120,29 @@ profiler trace you can open.
 **Exit criterion:** the frame graph has survived a real barrier bug. If nothing
 broke, the sample was too simple.
 
+**Status, 2026-12-27:** most of this landed three months early, and the exit
+criterion is **met** — integration found three ordering bugs that no unit test
+had: a valid `Write`→`ReadWrite` chain rejected as a cycle, a writer chain
+ordered by declaration rather than production, and readers pointed at the last
+writer instead of their own. The sample was not too simple.
+
+What is genuinely left here is the swapchain, the profiler, and `cubes`.
+Rendering is validated **offscreen against the CPU oracle** on both GL and
+Vulkan (Vulkan to 0.00/255), and the `window` sample presents through GL — so
+the missing swapchain blocks Vulkan presentation specifically, not "a window
+with geometry in it".
+
 ---
 
 ## `2027.06` — Compute and assets
 
-- [ ] `core`: compute device abstraction; RHI-compute portable backend
-- [ ] `native`: CUDA reference backend, optional, parity-checked against portable
+- [x] `core`: compute device abstraction with a CPU reference backend
+- [x] `native`: CUDA reference backend, optional, parity-checked against the CPU one
 - [ ] `core`: asset system — load, refcount, hot-reload, dependency resolution
 - [ ] `tools`: asset compiler for glTF 2.0 and KTX2 to the runtime form
 - [ ] `core`: virtual filesystem with mountable archives
 - [ ] `samples`: `particles` — 10 M GPU particles on both compute backends
+- [x] `assets`: mesh import — Wavefront OBJ and MTL ([ADR-0011](../adr/0011-asset-import-scope.md)), *not planned here*
 
 **Runnable artifact:** a particle demo that runs identically with and without
 CUDA present, and reports which backend it chose and why.
@@ -107,14 +150,21 @@ CUDA present, and reports which backend it chose and why.
 **Exit criterion:** invariant I4 has been tested, not merely asserted — the
 same kernel produces the same result on both backends.
 
+**Status, 2026-12-27:** the compute half is done and I4 is tested — CUDA
+kernels are checked against the CPU implementation rather than trusted. The
+**asset half has barely started**: `assets` imports OBJ geometry and renders it,
+but there is no asset *system* — no refcounting, no hot reload, no dependency
+resolution, no virtual filesystem, and no textures at all. That, plus glTF, is
+the next piece of work.
+
 ---
 
 ## `2027.09` — Cross-platform
 
-- [ ] `native`: Windows platform shim; `render`: D3D12 backend
-- [ ] `native`: macOS platform shim; `render`: Metal backend
+- [~] `native`: Windows platform shim; `render`: D3D12 backend — **stub only**, every call returns `Unsupported`
+- [~] `native`: macOS platform shim; `render`: Metal backend — **stub only**
 - [ ] `build`: cross-compilation toolchain files for all tier-1 targets
-- [ ] `extensions`: extension SDK with ABI version handshake
+- [x] `extensions`: extension SDK with ABI version handshake, *landed 2026-12*
 - [ ] `docs`: embedding guide for foreign-language hosts
 - [ ] `samples`: every prior sample passing on all three tier-1 platforms
 
@@ -123,6 +173,12 @@ Windows and macOS.
 
 **Exit criterion:** tier-1 means tier-1 per [goal G3](01-goals-and-non-goals.md)
 — the full suite passes on each, verified locally before the tag.
+
+**Status, 2026-12-27:** the Metal and D3D12 stubs exist so the backend matrix
+compiles and ranks on every platform, and each unimplemented call carries a
+`TODO` naming what it needs. They render nothing and say so. This milestone is
+**blocked on hardware, not on design**: there is no Mac and no Windows machine
+here, and the exit criterion says *verified*, not *assumed*.
 
 ---
 
@@ -147,9 +203,20 @@ goal G2 is unproven.
 ## Beyond
 
 Not scheduled, listed so the omissions are deliberate rather than forgotten:
-physics (pending R4), audio, animation, networking (N8), Android and
-WebAssembly (FR-44), a full scene editor (N5), scripting bindings (N3),
-console backends (N2).
+animation, networking (N8), Android and WebAssembly (FR-44), a full scene
+editor (N5), scripting bindings (N3), console backends (N2).
+
+**Physics and audio were on this list and are no longer**, which is an
+estimation error worth recording rather than quietly deleting. Both now exist —
+`physics` (collision, rigid bodies, friction, contact-island sleeping) and
+`audio` (a real-time-safe mixer) — built outside any milestone because the
+abstractions above them needed something real to carry. R4's mitigation is
+unchanged and is the reason both sit **outside the core**: the choice can still
+be swapped for Rapier or Jolt without touching the engine.
+
+Still missing in physics, and now scheduled nowhere: **angular dynamics**.
+Nothing rotates, so a sphere slides rather than rolls, and a rotated box
+collides as if unrotated.
 
 ---
 
