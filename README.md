@@ -52,6 +52,11 @@ See the [ADR index](adr/README.md).
 - [Branching and commits](process/branching-and-commits.md)
 - [Security policy](process/security.md)
 
+## Releases
+
+Date-based, `YYYY.MM.PATCH`. See the [release notes index](releases/README.md).
+Current: **[2026.12.0 — Foundation](releases/2026.12.0.md)**.
+
 ## Glossary
 
 Unfamiliar term? [Glossary](glossary.md).
