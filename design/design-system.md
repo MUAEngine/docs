@@ -137,7 +137,7 @@ afterthought.
 | `bg.overlay` | Popover, modal | `#1C232B` | `#FFFFFF` |
 | `bg.inset` | Input, well | `#0A0D11` | `#EEF1F4` |
 | `fg.default` | Primary text | `#E6EDF3` | `#1F2328` |
-| `fg.muted` | Secondary text | `#9BA7B4` | `#636C76` |
+| `fg.muted` | Secondary text | `#9BA7B4` | `#414951` |
 | `fg.subtle` | Disabled, hint | `#6B7682` | `#8C959F` |
 | `border.default` | Separator | `#2A313A` | `#D1D9E0` |
 | `border.focus` | Focus ring | `#4C8EDA` | `#3A7BD5` |
@@ -146,6 +146,13 @@ afterthought.
 | `status.warning` | Over budget | `#D29922` | `#9A6700` |
 | `status.danger` | Error, stall | `#F85149` | `#CF222E` |
 | `status.info` | Neutral notice | `#58A6FF` | `#0969DA` |
+
+> **Corrected 2026-12-27.** The light theme's `fg.muted` was originally
+> `#636C76`, which measures **2.18:1** against `bg.raised` and fails the 3:1
+> floor. The contrast test in
+> [`mua-gui`](https://github.com/MUAEngine/gui/blob/main/crates/mua-gui/src/theme.rs)
+> caught it. A design system whose contrast rules are not executable is a
+> design system whose contrast rules are wrong somewhere.
 
 Rules:
 - **Colour never carries meaning alone.** Every status colour pairs with an
