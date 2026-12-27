@@ -30,6 +30,24 @@ Procedural generation is therefore **in the core runtime**
 not an extension. A programming-first engine where content generation is an
 optional add-on has not made the claim mean anything.
 
+### Programming-first is not programming-only
+
+A fair reading of the above is "the engine refuses to open files", and for a
+while that is what it meant in practice: the engine could generate a torus from
+mathematics and could not open a torus somebody had modelled.
+
+That is a misreading of the claim. Procedural generation decides **how scenes
+are composed** — by code, from a seed, reproducibly. It does not claim that
+every polygon in them was derived from a formula. A terrain generator still
+needs a rock to scatter, and nobody writes a rock as a vertex list.
+
+So mesh import exists, in [`assets`](https://github.com/MUAEngine/assets),
+deliberately **outside the core** —
+[ADR-0011](../adr/0011-asset-import-scope.md). The distinction the engine
+actually holds to is about *authority*, not about file formats: an imported
+mesh is an input to a generator, never the authoritative description of a
+scene.
+
 ### What follows from this
 
 | Consequence | Why |
@@ -148,6 +166,9 @@ can be given more detail without its scale changing underneath the designer.
   *possible* and the seam tests prove it *correct*, but nothing manages chunk
   lifetime, budget or eviction yet.
 - **Meshes are generated whole.** No level of detail, no incremental refinement.
+- **Imported geometry is static props only.** OBJ carries no transforms, units
+  or animation ([ADR-0011](../adr/0011-asset-import-scope.md)); skinned and
+  animated meshes wait for glTF.
 
 ---
 

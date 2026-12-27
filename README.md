@@ -77,6 +77,9 @@ MUA Engine is a polyrepo. Rationale: [ADR-0003](adr/0003-polyrepo-layout.md).
 | [`render`](https://github.com/MUAEngine/render) | public | RHI abstraction and GPU backends |
 | [`gui`](https://github.com/MUAEngine/gui) | public | Editor and immediate-mode UI toolkit |
 | [`extensions`](https://github.com/MUAEngine/extensions) | public | Extension SDK and first-party plugins |
+| [`physics`](https://github.com/MUAEngine/physics) | public | Collision detection and rigid-body dynamics, opt-in (risk R4) |
+| [`audio`](https://github.com/MUAEngine/audio) | public | Real-time-safe mixer and spatialization |
+| [`assets`](https://github.com/MUAEngine/assets) | public | Mesh import — Wavefront OBJ and MTL ([ADR-0011](adr/0011-asset-import-scope.md)) |
 | [`samples`](https://github.com/MUAEngine/samples) | public | Sample projects and benchmarks |
 | [`build`](https://github.com/MUAEngine/build) | public | Make orchestration, CMake toolchains, local CI |
 | `claude` | private | Agent configuration, memory, machine bootstrap |

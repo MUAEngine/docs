@@ -29,6 +29,7 @@ reasoning that later turned out to be wrong.
 | [0008](0008-secrets-handling.md) | Secrets encrypted at rest in a private repository | Accepted |
 | [0009](0009-compile-time-polymorphism.md) | Compile-time polymorphism as the default dispatch strategy | Accepted · amends 0006 |
 | [0010](0010-configurable-backend-matrix.md) | Configurable backend matrix | Accepted · amends 0007 |
+| [0011](0011-asset-import-scope.md) | Asset import scope, and no FBX | Accepted |
 
 ## Writing a new one
 
