@@ -228,9 +228,11 @@ abstractions above them needed something real to carry. R4's mitigation is
 unchanged and is the reason both sit **outside the core**: the choice can still
 be swapped for Rapier or Jolt without touching the engine.
 
-Still missing in physics, and now scheduled nowhere: **angular dynamics**.
-Nothing rotates, so a sphere slides rather than rolls, and a rotated box
-collides as if unrotated.
+Physics has **angular dynamics** as of 2026-12-27: contacts carry a point,
+impulses produce torque, and spheres roll. A rotated box still *collides* as its
+axis-aligned extent, and box-box contacts are a single point rather than a
+manifold, so a stack of crates rocks where a stack of spheres does not. Both are
+recorded in that repository rather than scheduled here.
 
 ---
 
