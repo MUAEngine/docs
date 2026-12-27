@@ -36,10 +36,10 @@ Measured by running the gates, not estimated.
 | Repositories | 15 — 13 public, 2 private |
 | Rust | ~28,000 lines |
 | C / C++ / CUDA | ~630 lines |
-| Tests | **592 passing, 0 failing, 0 ignored** |
-| Runs today | `spin`, `triangle`, `terrain` (CPU **and** GL), `window` (GL, on screen), `obj_viewer` |
+| Tests | **700+ passing, 0 failing, 0 ignored** |
+| Runs today | `spin`, `triangle`, `terrain` (CPU **and** GL), `window` (GL, on screen), `obj_viewer`, `gltf_viewer` |
 | Graphics backends | `null`, `cpu`, `gl`, `vulkan` working · `metal`, `d3d12` stubs |
-| Blocking the next milestone | no asset system, no textures, no glTF |
+| Blocking the next milestone | no GL or Vulkan texture sampling, no asset compiler |
 | Blocking `2027.09` | no Mac, no Windows machine |
 
 The honest summary of the first fortnight: **most of `2027.03` and half of
@@ -138,11 +138,12 @@ with geometry in it".
 
 - [x] `core`: compute device abstraction with a CPU reference backend
 - [x] `native`: CUDA reference backend, optional, parity-checked against the CPU one
-- [ ] `core`: asset system — load, refcount, hot-reload, dependency resolution
-- [ ] `tools`: asset compiler for glTF 2.0 and KTX2 to the runtime form
-- [ ] `core`: virtual filesystem with mountable archives
+- [x] `core`: asset system — load, refcount, hot-reload, dependency resolution (`mua-asset`)
+- [x] `core`: virtual filesystem with mountable sources (`mua-vfs`) — *archives not yet*
+- [~] `tools`: asset compiler for glTF 2.0 and KTX2 — **glTF is read at runtime**; no compiler, no KTX2
 - [ ] `samples`: `particles` — 10 M GPU particles on both compute backends
-- [x] `assets`: mesh import — Wavefront OBJ and MTL ([ADR-0011](../adr/0011-asset-import-scope.md)), *not planned here*
+- [x] `assets`: import — OBJ, MTL, glTF 2.0 and PNG ([ADR-0011](../adr/0011-asset-import-scope.md), [ADR-0012](../adr/0012-asset-system-and-textures.md)), *not planned here*
+- [x] `render`: texture sampling in the RHI — *CPU backend only; GL and Vulkan advertise none*
 
 **Runnable artifact:** a particle demo that runs identically with and without
 CUDA present, and reports which backend it chose and why.
@@ -150,12 +151,25 @@ CUDA present, and reports which backend it chose and why.
 **Exit criterion:** invariant I4 has been tested, not merely asserted — the
 same kernel produces the same result on both backends.
 
-**Status, 2026-12-27:** the compute half is done and I4 is tested — CUDA
-kernels are checked against the CPU implementation rather than trusted. The
-**asset half has barely started**: `assets` imports OBJ geometry and renders it,
-but there is no asset *system* — no refcounting, no hot reload, no dependency
-resolution, no virtual filesystem, and no textures at all. That, plus glTF, is
-the next piece of work.
+**Status, 2026-12-27:** both halves are now done, three months early, and
+`samples/gltf_viewer` is the proof: a file on disk becomes a textured frame
+through the VFS, the asset store, the glTF parser, the PNG decoder and the RHI,
+and the sample verifies that the **texture reached the frame** rather than that
+it exited zero.
+
+I4 is tested — CUDA kernels are checked against the CPU implementation rather
+than trusted.
+
+What the first integration found is worth recording: `gltf::load` could read
+buffers only from the filesystem, so a `.glb` loaded through the VFS and a
+`.gltf` with an external `.bin` beside it did not. Neither crate was wrong on
+its own; the seam between them had no door in it, and no test on either side
+could have found it. That is the argument for this kind of sample, made
+concrete.
+
+Still missing here: an offline asset compiler, KTX2, archive mounts, and the
+particles sample. Textures sample on the CPU backend only — GL and Vulkan
+advertise that they cannot, which is the next piece of work in `render`.
 
 ---
 
