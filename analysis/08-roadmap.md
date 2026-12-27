@@ -46,13 +46,16 @@ exemption, and only because its deliverable is the reasoning itself.
 The smallest possible vertical slice, top to bottom, to put real load on the
 abstractions before they calcify (risk R10).
 
-- [ ] `build`: Makefile orchestration, CMake toolchains, `make doctor`
-- [ ] `core`: arena allocator, SIMD math, generational handle table
-- [ ] `core`: minimal archetype ECS — spawn, despawn, query, deferred structural change
-- [ ] `core`: work-stealing job pool with parallel-for
-- [ ] `native`: Linux platform shim (window, input, time) behind the C ABI
-- [ ] `render`: `mua-rhi` traits, `null` backend only
-- [ ] `samples`: `spin` — 100,000 entities rotating, headless, timed
+- [x] `build`: Makefile orchestration, Linux toolchain file, `make doctor`
+- [x] `core`: arena allocator, math, generational handle table
+- [x] `core`: archetype ECS — spawn, despawn, query, swap-remove
+- [x] `core`: job pool with parallel-for *(not yet work-stealing — see below)*
+- [x] `core`: `mua-procgen` — deterministic noise, PRNG, mesh generation
+- [x] `render`: `mua-rhi` traits, `null` backend, **and a software rasterizer**
+- [x] `samples`: `spin`, `triangle`, `terrain` — all self-verifying
+- [ ] `core`: deferred structural change via command buffers
+- [ ] `core`: work-stealing scheduler with dependency edges
+- [ ] `native`: Linux platform shim behind the C ABI
 
 **Runnable artifact:** `make run-spin` prints a frame-time histogram for
 100,000 entities. No pixels yet, deliberately — this milestone tests the core,
@@ -61,6 +64,14 @@ and adding a GPU would hide which half is slow.
 **Exit criterion:** `bench-ecs` and `bench-jobs` produce numbers. They do not
 have to be good numbers. They have to exist, so that
 [the performance model](06-performance-model.md) stops being a guess.
+
+**Status, 2026-12-27:** the numbers exist, and they are not good — 1 M entities
+cost 19.7 ms single-threaded against a 4 ms budget, 5.4 ms across 15 workers.
+Recorded in the
+[performance model](06-performance-model.md#first-measurements--2026-12-27).
+The budget is not being relaxed to match. Scope delivered ahead of plan
+(a working rasterizer and procedural generation were not in this milestone);
+scope behind plan is the platform shim and the real scheduler.
 
 ---
 

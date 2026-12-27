@@ -125,13 +125,64 @@ review.
 
 ---
 
+## First measurements — 2026-12-27
+
+The budgets above were set from reasoning and prior art. These are the first
+numbers measured on the actual codebase, from `make bench` in
+[`samples`](https://github.com/MUAEngine/samples) on a 16-core x86-64 machine,
+release build. They are recorded here **including where they contradict the
+budget**, because a performance model that only records agreement is decoration.
+
+| Metric | Budget | Measured | Verdict |
+|--------|--------|----------|---------|
+| Simulation, 1 M entities (transform + rotate), single thread | 4.0 ms | **19.7 ms** | **misses by 4.9×** |
+| Simulation, 1 M entities, 15 workers | 4.0 ms | **5.4 ms** | misses by 1.35× |
+| Parallel speedup, 15 workers | — | 3.59× | sublinear |
+| Entity spawn, batched | ≥ 1 M/s | 9.2 M/s (109 ns each) | **meets** |
+| Terrain generation, 9 409 vertices, 6 octaves | — | 1.04 ms | baseline |
+| Software rasterization, 18 432 triangles at 640×400 | — | 6.4 ms | baseline |
+
+### What these say
+
+1. **The single-threaded path is five times over budget.** The per-entity cost
+   is ~19.7 ns, against the ~4 ns the budget implies. This is the headline
+   finding and it is exactly why `2027.01`'s exit criterion was "the numbers
+   exist", not "the numbers are good".
+
+2. **Parallelism helps but scales poorly** — 3.59× from 15 workers. The likely
+   causes, in order of suspicion: the current `parallel_for` splits a fixed
+   chunk size with no load balancing; the per-entity work (quaternion to matrix,
+   then a 3×4 multiply) is arithmetic-heavy enough to be partly memory-bound at
+   64 bytes per transform; and thread-scope setup is paid per dispatch rather
+   than amortized across a frame.
+
+3. **No conclusion about archetype vs sparse-set storage yet.** This workload
+   never changes a component set, so it exercises iteration only — the case
+   archetypes are best at. The storage question
+   ([ADR-0006](../adr/0006-ecs-core-with-oop-seams.md)) stays open until a
+   structural-change benchmark exists.
+
+### What is not being changed
+
+**The 4 ms budget stands.** It is not being relaxed to match the measurement.
+The budget describes what the engine must achieve for its stated entity count;
+missing it is a result, not a reason to move the target. It will be revised only
+if the goal itself changes, and then with an ADR.
+
+The measurements above will be re-run each release and committed to
+`samples/benchmarks/<version>/`, so the gap either closes visibly or does not.
+
+---
+
 ## Known unknowns
 
 Stated so they are not mistaken for solved problems:
 
 - The 1 M-entity target is plausible for transform + velocity and almost
   certainly wrong for 1 M entities with *physics*. The physics budget is
-  undefined until a physics approach is chosen (risk R4).
+  undefined until a physics approach is chosen (risk R4). Note that as of
+  2026-12-27 it is not yet met even *without* physics — see the measurements
+  above.
 - No budget exists for audio, because no audio design exists.
 - WebAssembly will not meet these numbers and will need its own budget table
   when it becomes a target.
