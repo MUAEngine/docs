@@ -33,13 +33,13 @@ Measured by running the gates, not estimated.
 
 | | |
 |---|---|
-| Repositories | 15 — 13 public, 2 private |
+| Repositories | 16 — 14 public, 2 private |
 | Rust | ~28,000 lines |
 | C / C++ / CUDA | ~630 lines |
-| Tests | **741 passing, 0 failing, 0 ignored** |
+| Tests | **860+ passing, 0 failing, 0 ignored** |
 | Runs today | `spin`, `triangle`, `terrain` (CPU **and** GL), `window` (GL, on screen), `obj_viewer`, `gltf_viewer` |
 | Graphics backends | `null`, `cpu`, `gl`, `vulkan` working · `metal`, `d3d12` stubs |
-| Blocking the next milestone | no GL or Vulkan texture sampling, no asset compiler |
+| Blocking the next milestone | no scene representation, no editor |
 | Blocking `2027.09` | no Mac, no Windows machine |
 
 The honest summary of the first fortnight: **most of `2027.03` and half of
@@ -108,10 +108,14 @@ yet needed them enough to justify designing them around a guess.
 ## `2027.03` — First triangle
 
 - [~] `render`: Vulkan backend — device, pipeline, command recording ✅; **swapchain not written**
+- [x] `render`: texture sampling on the GPU, checked against the oracle
+- [x] `render`: `mua-sprite` — 2D batching, bitmap text, frame animation
+- [x] `app`: `mua-app` — window, input, fixed timestep, rendering and audio in one loop
+- [x] `audio`: device output (ALSA), so the mixer reaches a speaker
 - [~] `render`: frame graph — declare, compile, execute ✅; barriers are conservative, not yet derived from pass declarations
 - [~] `core`: shader compilation to SPIR-V ✅ (`naga`, at build time); **no on-disk artifact cache**
 - [x] `gui`: immediate-mode core emitting backend-agnostic draw commands
-- [ ] `core`: profiler with chrome-trace export
+- [x] `core`: profiler with chrome-trace export (`mua-profile`) — plus counters and frame percentiles
 - [~] `samples`: `triangle` ✅, `window` ✅ (not planned); `cubes` — 50,000 instanced draws, not written
 
 **Runnable artifact:** a window with geometry in it, a debug overlay, and a
@@ -211,6 +215,30 @@ here, and the exit criterion says *verified*, not *assumed*.
 reaches a running sample in under ten minutes, measured
 (NFR-01). Until that has actually been observed on someone else's machine,
 goal G2 is unproven.
+
+---
+
+## What is being built right now · 2026-12-27
+
+Not a milestone — a run of work aimed squarely at *being able to make a game*,
+after a gap analysis against four real titles (Virtua Cop 2, Beach Head, and two
+of the author's own earlier projects).
+
+| | |
+|---|---|
+| `Mat4::inverse` and `ray_through_pixel` | ✅ the light-gun primitive |
+| `mua-profile` | ✅ scopes, counters, percentiles, Chrome trace |
+| GPU texture sampling | ✅ GL, oracle-checked, with `Nearest` for pixel art |
+| `mua-sprite` | ✅ batching, a built-in 5×7 font, frame animation |
+| Audio device output | ✅ ALSA through `dlopen`, silent fallback |
+| `mua-app` | ✅ one loop: window, input, fixed timestep, render, audio |
+| **Scene representation and an editor** | **next** |
+
+The analysis that set this order is worth keeping: a 2D game like the author's
+*Slicer 2D* was about three weeks away and most of that distance has now been
+covered; Virtua Cop 2 and Beach Head need particles and animated characters on
+top; and a night-driving open world needs shadows, post-processing and vehicle
+physics, which is months rather than weeks.
 
 ---
 
