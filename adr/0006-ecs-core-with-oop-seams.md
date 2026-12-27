@@ -13,6 +13,12 @@
 | Supersedes | — |
 | Superseded by | — |
 
+> **Amended by [ADR-0009](0009-compile-time-polymorphism.md).** The dispatch
+> guidance below — specifically the "once per entity vs. once per subsystem"
+> test — is superseded: compile-time polymorphism makes seams free at runtime,
+> so generics are the default. The **data-layout** conclusions in this document
+> stand unchanged.
+
 ## Context
 
 The project brief asks for two things that are in tension, and the tension is

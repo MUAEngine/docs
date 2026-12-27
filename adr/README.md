@@ -24,9 +24,11 @@ reasoning that later turned out to be wrong.
 | [0003](0003-polyrepo-layout.md) | Polyrepo layout under one organization | Accepted |
 | [0004](0004-calver-release-scheme.md) | Date-based release versioning | Accepted |
 | [0005](0005-no-github-actions-local-ci.md) | Local Make-driven CI, no hosted runners | Accepted |
-| [0006](0006-ecs-core-with-oop-seams.md) | Data-oriented ECS core with object-oriented seams | Accepted |
-| [0007](0007-rhi-and-backend-selection.md) | Own RHI abstraction over native graphics APIs | Accepted |
+| [0006](0006-ecs-core-with-oop-seams.md) | Data-oriented ECS core with object-oriented seams | Accepted · amended by [0009](0009-compile-time-polymorphism.md) |
+| [0007](0007-rhi-and-backend-selection.md) | Own RHI abstraction over native graphics APIs | Accepted · amended by [0010](0010-configurable-backend-matrix.md) |
 | [0008](0008-secrets-handling.md) | Secrets encrypted at rest in a private repository | Accepted |
+| [0009](0009-compile-time-polymorphism.md) | Compile-time polymorphism as the default dispatch strategy | Accepted · amends 0006 |
+| [0010](0010-configurable-backend-matrix.md) | Configurable backend matrix | Accepted · amends 0007 |
 
 ## Writing a new one
 

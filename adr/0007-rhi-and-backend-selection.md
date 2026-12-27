@@ -13,6 +13,11 @@
 | Supersedes | — |
 | Superseded by | — |
 
+> **Amended by [ADR-0010](0010-configurable-backend-matrix.md).** The rejection
+> of OpenGL below is superseded; GL is now a supported compatibility and
+> bring-up backend, and OpenCL joins CUDA for portable compute. Everything else
+> here — own RHI, abstract up not down, `wgpu` declined — stands.
+
 ## Context
 
 Three tier-1 platforms (G3) means three graphics APIs: Vulkan on Linux, D3D12
