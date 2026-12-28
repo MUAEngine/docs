@@ -33,13 +33,13 @@ Measured by running the gates, not estimated.
 
 | | |
 |---|---|
-| Repositories | 17 — 15 public, 2 private |
+| Repositories | 18 — 16 public, 2 private |
 | Rust | ~28,000 lines |
 | C / C++ / CUDA | ~630 lines |
 | Tests | **913 passing, 0 failing, 0 ignored** |
 | Runs today | `spin`, `triangle`, `terrain` (CPU **and** GL), `window` (GL, on screen), `obj_viewer`, `gltf_viewer`, `sprites`, `articulated` |
 | Graphics backends | `null`, `cpu`, `gl`, `vulkan` working · `metal`, `d3d12` stubs |
-| Blocking the next milestone | no scene file format, no editor |
+| Blocking the next milestone | the editor has no 3D viewport and no undo |
 | Blocking `2027.09` | no Mac, no Windows machine |
 
 The honest summary of the first fortnight: **most of `2027.03` and half of
@@ -203,9 +203,9 @@ here, and the exit criterion says *verified*, not *assumed*.
 ## `2027.12` — Usable
 
 - [ ] `render`: PBR forward+ with clustered light culling
-- [ ] `core`: scene serialization, text and binary
+- [~] `core`: scene serialization — **text (JSON) done**, binary not written
 - [ ] `core`: reflection sufficient for editor inspection
-- [ ] `gui`: inspector and scene debugger built strictly on public API
+- [x] `gui`: inspector and scene debugger built strictly on public API — *arrived 2026-12, as `editor`*
 - [ ] `docs`: complete API reference and a getting-started tutorial
 - [ ] `samples`: a small but complete playable sample game
 
@@ -235,7 +235,9 @@ of the author's own earlier projects).
 | Scene representation | ✅ `mua-scene`: hierarchy, lowering, import |
 | Billboards | ✅ spherical and cylindrical, sorted |
 | Instancing | **not yet justified** — the profiler says lowering is 0.9% of a frame and draw-call cost needs a GPU measurement we have no content for |
-| **An editor, and a scene file format** | **next** |
+| Scene file format | ✅ parse → transform → instantiate, with write-back |
+| The editor | ✅ outliner, inspector, viewport, save and load |
+| **A 3D viewport, undo, and model loading in the editor** | **next** |
 
 The analysis that set this order is worth keeping: a 2D game like the author's
 *Slicer 2D* was about three weeks away and most of that distance has now been
