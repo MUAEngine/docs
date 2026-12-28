@@ -30,7 +30,8 @@ reasoning that later turned out to be wrong.
 | [0009](0009-compile-time-polymorphism.md) | Compile-time polymorphism as the default dispatch strategy | Accepted · amends 0006 |
 | [0010](0010-configurable-backend-matrix.md) | Configurable backend matrix | Accepted · amends 0007 |
 | [0011](0011-asset-import-scope.md) | Asset import scope, and no FBX | Accepted · amended by [0012](0012-asset-system-and-textures.md) |
-| [0012](0012-asset-system-and-textures.md) | The asset system, and decoding textures | Accepted · amends 0011 |
+| [0012](0012-asset-system-and-textures.md) | The asset system, and decoding textures | Accepted · amends 0011 · amended by [0013](0013-material-system.md) |
+| [0013](0013-material-system.md) | Materials, and how a draw gets its texture | Accepted · amends 0012 |
 
 ## Writing a new one
 
