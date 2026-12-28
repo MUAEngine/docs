@@ -32,6 +32,7 @@ reasoning that later turned out to be wrong.
 | [0011](0011-asset-import-scope.md) | Asset import scope, and no FBX | Accepted · amended by [0012](0012-asset-system-and-textures.md) |
 | [0012](0012-asset-system-and-textures.md) | The asset system, and decoding textures | Accepted · amends 0011 · amended by [0013](0013-material-system.md) |
 | [0013](0013-material-system.md) | Materials, and how a draw gets its texture | Accepted · amends 0012 |
+| [0014](0014-cpu-skinning.md) | Skinning happens on the CPU, for now | Accepted |
 
 ## Writing a new one
 
