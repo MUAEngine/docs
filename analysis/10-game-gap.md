@@ -59,7 +59,7 @@ Not estimated. Every row was checked against the code on this date.
 |------|----------|---------------|
 | **Slicer 2D** | Closest | ~~No sound-file decoder, no particles.~~ Both closed. |
 | **Beach Head** | Roughly half | ~~One texture per draw, no particles, no animation playback.~~ All three closed; needs content now. |
-| **Virtua Cop 2** | A third | The light gun is **solved**. Segmented enemies animate; skinned ones need the vertex path. |
+| **Virtua Cop 2** | Engine gaps closed | The light gun is **solved**, characters animate skinned. What is left is content and game logic. |
 | **My City** | Furthest | No shadows, no post-processing, no vehicle physics, no culling or streaming. |
 
 ---
@@ -111,7 +111,7 @@ allocates while running; when it is full, emission is dropped and counted.
 Each one owns a seeded RNG, so an effect is reproducible in a test rather than
 eyeballed.
 
-### ~~3 · Animation~~ · rigid hierarchy done 2026-12-29, skinning open
+### ~~3 · Animation~~ · done 2026-12-29, rigid and skinned
 
 `mua-assets` states its own limit: *"Skinning, animation, morph targets, cameras,
 lights — ignored"*. A glTF model is imported as a rigid shape.
@@ -132,10 +132,17 @@ with linear, step and cubic-spline interpolation, and a `Player` applies a clip
 to a live hierarchy. A segmented character — the kind a 1990s arcade game
 used — animates correctly today.
 
-**Skinning is still open**, and is the half that needs the renderer: joints and
-weights in the vertex format, a skin palette, and a vertex path that uses them.
+**Skinning landed too**, on the CPU
+([ADR-0014](../adr/0014-cpu-skinning.md) says why rather than in a vertex
+shader): joints, weights and inverse bind matrices import, a `Palette` builds
+the pose from the live hierarchy each frame, and `skin_into` deforms vertices
+with it. The skeleton *is* the scene, so a joint inherits its parent's motion
+with no second hierarchy to keep in step.
 
-### ~~4 · Audio file decoding~~ · WAV done 2026-12-29, compressed open
+What is deliberately not done is **GPU** skinning. The decision is written down
+with what would reverse it: a measurement, not an opinion.
+
+### ~~4 · Audio file decoding~~ · WAV done, Ogg container done, codecs open
 
 The mixer and the spatialization are real. `Sound` takes raw `f32` samples and
 nothing anywhere decodes a file, so a gunshot has to be synthesized in code.
@@ -147,9 +154,16 @@ designer exports without being asked. Compressed formats after.
 count, and `WAVE_FORMAT_EXTENSIBLE`, which is what a 24-bit export from most
 tools actually is.
 
-**Vorbis and MP3 are still open**, and are a different size of job: a whole
-decoder each rather than a header and a block of samples. Worth saying plainly
-rather than listing beside WAV as though they were comparable.
+**The Ogg container reads**, CRC-checked and packet-reassembled, and
+`audio::decode` routes a file by content and refuses an Ogg, MP3 or FLAC **by
+name** with what to do instead.
+
+**The Vorbis and MP3 codecs are still open**, and are a different size of job:
+roughly two thousand lines each of codebooks, floors, residues and an MDCT.
+The container was the half that could be finished *and verified* with
+synthetic data; the synthesis half needs a reference recording to check
+against, and shipping an unverified MDCT is the kind of code this project does
+not ship. Named here so the omission stays deliberate.
 
 ---
 
@@ -159,7 +173,7 @@ rather than listing beside WAV as though they were comparable.
 |------|--------|-----|
 | **Slicer 2D** | sound had to be synthesized in code; no particles | both closed — the nearest thing to shippable, and now shippable-adjacent |
 | **Beach Head** | one texture per model, no explosions, no animation | all three closed for segmented models; needs content, not engine |
-| **Virtua Cop 2** | aiming solved, enemies were sliding statues | animated segmented enemies work; **skinned** characters still need the vertex path |
+| **Virtua Cop 2** | aiming solved, enemies were sliding statues | **closed** — skinned and segmented characters both animate |
 | **My City** | furthest | unchanged — shadows, post-processing and vehicle physics are its gaps, not these |
 
 ## Below those
