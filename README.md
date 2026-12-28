@@ -32,6 +32,7 @@ Newcomers should read in this order:
 | 8 | [Risk register](analysis/07-risk-register.md) | What is most likely to kill this project |
 | 9 | [Procedural generation](analysis/09-procedural-generation.md) | Why this is a programming-first engine, and what that guarantees |
 | 10 | [Roadmap](analysis/08-roadmap.md) | Sequencing, in date-based milestones |
+| 11 | [Game gap analysis](analysis/10-game-gap.md) | What four named games need that the engine does not have |
 
 ## Decision records
 
