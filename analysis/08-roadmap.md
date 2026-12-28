@@ -33,13 +33,13 @@ Measured by running the gates, not estimated.
 
 | | |
 |---|---|
-| Repositories | 16 — 14 public, 2 private |
+| Repositories | 17 — 15 public, 2 private |
 | Rust | ~28,000 lines |
 | C / C++ / CUDA | ~630 lines |
 | Tests | **854 passing, 0 failing, 0 ignored** |
 | Runs today | `spin`, `triangle`, `terrain` (CPU **and** GL), `window` (GL, on screen), `obj_viewer`, `gltf_viewer` |
 | Graphics backends | `null`, `cpu`, `gl`, `vulkan` working · `metal`, `d3d12` stubs |
-| Blocking the next milestone | no scene representation, no editor |
+| Blocking the next milestone | no scene file format, no editor |
 | Blocking `2027.09` | no Mac, no Windows machine |
 
 The honest summary of the first fortnight: **most of `2027.03` and half of
@@ -232,7 +232,10 @@ of the author's own earlier projects).
 | `mua-sprite` | ✅ batching, a built-in 5×7 font, frame animation |
 | Audio device output | ✅ ALSA through `dlopen`, silent fallback |
 | `mua-app` | ✅ one loop: window, input, fixed timestep, render, audio |
-| **Scene representation and an editor** | **next** |
+| Scene representation | ✅ `mua-scene`: hierarchy, lowering, import |
+| Billboards | ✅ spherical and cylindrical, sorted |
+| Instancing | **not yet justified** — the profiler says lowering is 0.9% of a frame and draw-call cost needs a GPU measurement we have no content for |
+| **An editor, and a scene file format** | **next** |
 
 The analysis that set this order is worth keeping: a 2D game like the author's
 *Slicer 2D* was about three weeks away and most of that distance has now been

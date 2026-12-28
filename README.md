@@ -80,6 +80,7 @@ MUA Engine is a polyrepo. Rationale: [ADR-0003](adr/0003-polyrepo-layout.md).
 | [`physics`](https://github.com/MUAEngine/physics) | public | Collision detection and rigid-body dynamics, opt-in (risk R4) |
 | [`audio`](https://github.com/MUAEngine/audio) | public | Real-time-safe mixer and spatialization |
 | [`assets`](https://github.com/MUAEngine/assets) | public | Import — OBJ, MTL, glTF 2.0, PNG ([ADR-0011](adr/0011-asset-import-scope.md), [ADR-0012](adr/0012-asset-system-and-textures.md)) |
+| [`scene`](https://github.com/MUAEngine/scene) | public | The scene — a transform hierarchy, and the pass that lowers it to flat draw items |
 | [`app`](https://github.com/MUAEngine/app) | public | The application framework — window, input, timing, rendering and audio in one loop |
 | [`samples`](https://github.com/MUAEngine/samples) | public | Sample projects and benchmarks |
 | [`build`](https://github.com/MUAEngine/build) | public | Make orchestration, CMake toolchains, local CI |
