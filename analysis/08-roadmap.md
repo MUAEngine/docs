@@ -9,7 +9,7 @@
 |-------|-------|
 | Author | Maifee Ul Asad |
 | Status | Living document |
-| Date | 2026-12-27 |
+| Date | 2026-12-28 |
 | License | MIT |
 
 Milestones are named by their target release, which is a calendar version
@@ -27,19 +27,19 @@ nothing they can act on.
 
 ---
 
-## Where the project actually is · 2026-12-27
+## Where the project actually is · 2026-12-28
 
 Measured by running the gates, not estimated.
 
 | | |
 |---|---|
 | Repositories | 18 — 16 public, 2 private |
-| Rust | ~28,000 lines |
+| Rust | ~47,000 lines, tests included |
 | C / C++ / CUDA | ~630 lines |
-| Tests | **949 passing, 0 failing, 0 ignored** |
-| Runs today | `spin`, `triangle`, `terrain` (CPU **and** GL), `window` (GL, on screen), `obj_viewer`, `gltf_viewer`, `sprites`, `articulated` |
-| Graphics backends | `null`, `cpu`, `gl`, `vulkan` working · `metal`, `d3d12` stubs |
-| Blocking the next milestone | the editor has no 3D viewport and no undo |
+| Tests | **990 passing, 0 failing, 0 ignored** |
+| Runs today | `spin`, `triangle`, `terrain` (CPU **and** GL), `window` (GL, on screen), `obj_viewer`, `gltf_viewer`, `sprites`, `articulated`, and the editor |
+| Graphics backends | `null`, `cpu`, `gl` on screen · `vulkan` offscreen, no swapchain · `metal`, `d3d12` stubs |
+| Blocking the next milestone | nothing named; the editor's viewport, undo and model loading landed 2026-12-28 |
 | Blocking `2027.09` | no Mac, no Windows machine |
 
 The honest summary of the first fortnight: **most of `2027.03` and half of
@@ -218,7 +218,7 @@ goal G2 is unproven.
 
 ---
 
-## What is being built right now · 2026-12-27
+## What is being built right now · 2026-12-28
 
 Not a milestone — a run of work aimed squarely at *being able to make a game*,
 after a gap analysis against four real titles (Virtua Cop 2, Beach Head, and two
@@ -237,7 +237,8 @@ of the author's own earlier projects).
 | Instancing | **not yet justified** — the profiler says lowering is 0.9% of a frame and draw-call cost needs a GPU measurement we have no content for |
 | Scene file format | ✅ parse → transform → instantiate, with write-back |
 | The editor | ✅ outliner, inspector, viewport, save and load |
-| **A 3D viewport, undo, and model loading in the editor** | **next** |
+| A 3D viewport, undo, and model loading | ✅ orbit camera, 64 document snapshots, models through a sandboxed VFS |
+| **Picking and gizmos in the editor** | **next** — a ray against the lowered scene, then a translate handle |
 
 The analysis that set this order is worth keeping: a 2D game like the author's
 *Slicer 2D* was about three weeks away and most of that distance has now been
