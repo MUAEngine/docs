@@ -9,7 +9,7 @@
 |-------|-------|
 | Author | Maifee Ul Asad |
 | Status | Living document |
-| Date | 2026-12-28 |
+| Date | 2026-12-29 |
 | License | MIT |
 
 Milestones are named by their target release, which is a calendar version
@@ -27,7 +27,7 @@ nothing they can act on.
 
 ---
 
-## Where the project actually is · 2026-12-28
+## Where the project actually is · 2026-12-29
 
 Measured by running the gates, not estimated.
 
@@ -36,7 +36,7 @@ Measured by running the gates, not estimated.
 | Repositories | 18 — 16 public, 2 private |
 | Rust | ~47,000 lines, tests included |
 | C / C++ / CUDA | ~630 lines |
-| Tests | **1,030 passing, 0 failing, 0 ignored** |
+| Tests | **1,114 passing, 0 failing, 0 ignored** |
 | Runs today | `spin`, `triangle`, `terrain` (CPU **and** GL), `window` (GL, on screen), `obj_viewer`, `gltf_viewer`, `sprites`, `articulated`, and the editor |
 | Graphics backends | `null`, `cpu`, `gl` on screen · `vulkan` offscreen, no swapchain · `metal`, `d3d12` stubs |
 | Blocking the next milestone | nothing named; picking and the translate gizmo landed 2026-12-28 |
@@ -239,7 +239,8 @@ of the author's own earlier projects).
 | The editor | ✅ outliner, inspector, viewport, save and load |
 | A 3D viewport, undo, and model loading | ✅ orbit camera, 64 document snapshots, models through a sandboxed VFS |
 | Picking and gizmos | ✅ ray against the drawn triangles, and a translate handle that is geometry like any other |
-| **Rotate and scale handles, and multiple selection** | **next** — the same machinery, neither written |
+| Materials, particles, animation, audio decoding | ✅ the four gaps the [game gap analysis](10-game-gap.md) named, closed 2026-12-28/29 |
+| **Skinning, and rotate/scale handles** | **next** — skinning needs joints in the vertex format, which is a renderer change |
 
 The analysis that set this order is worth keeping: a 2D game like the author's
 *Slicer 2D* was about three weeks away and most of that distance has now been

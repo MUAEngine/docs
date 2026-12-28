@@ -9,7 +9,7 @@
 |-------|-------|
 | Author | Maifee Ul Asad |
 | Status | Living document |
-| Date | 2026-12-28 |
+| Date | 2026-12-29 |
 | License | MIT |
 
 ---
@@ -57,9 +57,9 @@ Not estimated. Every row was checked against the code on this date.
 
 | Game | Standing | What stops it |
 |------|----------|---------------|
-| **Slicer 2D** | Closest | No sound-file decoder, no particles. Everything else it needs is here. |
-| **Beach Head** | Roughly half | One texture per draw, no particles, no animation playback. |
-| **Virtua Cop 2** | A third | The light gun is **solved** — `ray_through_pixel` plus triangle picking is exactly that mechanic. Animated enemies are the wall. |
+| **Slicer 2D** | Closest | ~~No sound-file decoder, no particles.~~ Both closed. |
+| **Beach Head** | Roughly half | ~~One texture per draw, no particles, no animation playback.~~ All three closed; needs content now. |
+| **Virtua Cop 2** | A third | The light gun is **solved**. Segmented enemies animate; skinned ones need the vertex path. |
 | **My City** | Furthest | No shadows, no post-processing, no vehicle physics, no culling or streaming. |
 
 ---
@@ -70,7 +70,7 @@ The order is not importance, it is **dependency and leverage**: each one unlocks
 more of the four games than the next, and the earlier ones are what the later
 ones are built on.
 
-### 1 · A material system
+### ~~1 · A material system~~ · done 2026-12-28
 
 Today the renderer binds **one texture per draw**. The glTF sample says so in a
 comment and then does it: it searches for the first base-colour texture in the
@@ -86,7 +86,15 @@ Built so it extends: the same binding that carries a base colour carries a
 normal map and a roughness map when *My City* needs them, without a second
 system.
 
-### 2 · A particle system
+**Landed.** [ADR-0013](../adr/0013-material-system.md) records the decisions.
+A material table owns the GPU textures and shares them, draws are sorted into
+one group per material so bind count follows material count rather than object
+count, and the base colour is a uniform in the GL backend and in the CPU
+oracle both. The glTF sample that carried the comment about one texture per
+draw now renders a model split into a red half and a blue half with both
+colours present, in two draw calls rather than six.
+
+### ~~2 · A particle system~~ · done 2026-12-28
 
 Nothing exists. No explosions, no muzzle flashes, no dust, no hit effects —
 which is most of what an arcade shooter *feels* like. Beach Head is explosions
@@ -98,7 +106,12 @@ What is missing is emitters, lifetimes, and per-particle simulation.
 Built so it extends: the same emitter that throws sparks throws rain and
 headlight dust for *My City*.
 
-### 3 · Animation
+**Landed**, as `mua-particles`. An emitter owns a fixed pool and never
+allocates while running; when it is full, emission is dropped and counted.
+Each one owns a seeded RNG, so an effect is reproducible in a test rather than
+eyeballed.
+
+### ~~3 · Animation~~ · rigid hierarchy done 2026-12-29, skinning open
 
 `mua-assets` states its own limit: *"Skinning, animation, morph targets, cameras,
 lights — ignored"*. A glTF model is imported as a rigid shape.
@@ -114,7 +127,15 @@ Two halves, and they are not the same difficulty:
 Virtua Cop 2 and Beach Head both stop here: an enemy that does not animate is a
 sliding statue.
 
-### 4 · Audio file decoding
+**The first half landed.** glTF translation, rotation and scale channels import
+with linear, step and cubic-spline interpolation, and a `Player` applies a clip
+to a live hierarchy. A segmented character — the kind a 1990s arcade game
+used — animates correctly today.
+
+**Skinning is still open**, and is the half that needs the renderer: joints and
+weights in the vertex format, a skin palette, and a vertex path that uses them.
+
+### ~~4 · Audio file decoding~~ · WAV done 2026-12-29, compressed open
 
 The mixer and the spatialization are real. `Sound` takes raw `f32` samples and
 nothing anywhere decodes a file, so a gunshot has to be synthesized in code.
@@ -122,7 +143,24 @@ nothing anywhere decodes a file, so a gunshot has to be synthesized in code.
 WAV first, because it is a header and a block of samples and it is what a sound
 designer exports without being asked. Compressed formats after.
 
+**WAV landed**: PCM at 8, 16, 24 and 32 bits, 32- and 64-bit float, any channel
+count, and `WAVE_FORMAT_EXTENSIBLE`, which is what a 24-bit export from most
+tools actually is.
+
+**Vorbis and MP3 are still open**, and are a different size of job: a whole
+decoder each rather than a header and a block of samples. Worth saying plainly
+rather than listing beside WAV as though they were comparable.
+
 ---
+
+## What the four unlocked
+
+| Game | Before | Now |
+|------|--------|-----|
+| **Slicer 2D** | sound had to be synthesized in code; no particles | both closed — the nearest thing to shippable, and now shippable-adjacent |
+| **Beach Head** | one texture per model, no explosions, no animation | all three closed for segmented models; needs content, not engine |
+| **Virtua Cop 2** | aiming solved, enemies were sliding statues | animated segmented enemies work; **skinned** characters still need the vertex path |
+| **My City** | furthest | unchanged — shadows, post-processing and vehicle physics are its gaps, not these |
 
 ## Below those
 
