@@ -36,8 +36,8 @@ Measured by running the gates, not estimated.
 | Repositories | 17 — 15 public, 2 private |
 | Rust | ~28,000 lines |
 | C / C++ / CUDA | ~630 lines |
-| Tests | **854 passing, 0 failing, 0 ignored** |
-| Runs today | `spin`, `triangle`, `terrain` (CPU **and** GL), `window` (GL, on screen), `obj_viewer`, `gltf_viewer` |
+| Tests | **913 passing, 0 failing, 0 ignored** |
+| Runs today | `spin`, `triangle`, `terrain` (CPU **and** GL), `window` (GL, on screen), `obj_viewer`, `gltf_viewer`, `sprites`, `articulated` |
 | Graphics backends | `null`, `cpu`, `gl`, `vulkan` working · `metal`, `d3d12` stubs |
 | Blocking the next milestone | no scene file format, no editor |
 | Blocking `2027.09` | no Mac, no Windows machine |
