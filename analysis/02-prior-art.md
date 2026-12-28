@@ -37,7 +37,7 @@ with the reason.
 | Flax Engine | [FlaxEngine/FlaxEngine](https://github.com/FlaxEngine/FlaxEngine) | custom (source-available) | Native core plus managed scripting, multi-platform build tooling |
 | ash-engine | [afterthat97/ash-engine](https://github.com/afterthat97/ash-engine) | MIT | Minimal, readable OpenGL + Qt renderer — a legible scale model |
 | FluidX3D | [ProjectPhysX/FluidX3D](https://github.com/ProjectPhysX/FluidX3D) | custom (non-commercial) | Extreme GPU memory-efficiency discipline in a compute kernel |
-| Mitsuba 3 | [mitsuba-renderer/mitsuba3](https://github.com/mitsuba-renderer/mitsuba3) | BSD-3-Clause | Retargetable compute: one source, many execution backends |
+| Mitsuba 3 | [mitsuba-renderer/mitsuba3](https://github.com/mitsuba-renderer/mitsuba3) | BSD-3-Clause | Retargetable compute; and **how a scene is lowered to a backend-neutral IR** |
 | ZLUDA | [vosen/ZLUDA](https://github.com/vosen/ZLUDA) | Apache-2.0 / MIT | How to structure a large Rust + GPU workspace with a C ABI |
 | Nuklear | [Immediate-Mode-UI/Nuklear](https://github.com/Immediate-Mode-UI/Nuklear) | MIT / Unlicense | Zero-dependency immediate-mode UI with a backend-agnostic core |
 | Fission | [Fission-Engine](https://github.com/maifeeulasad/Fission) | MIT | A small engine's module and vendor layout |
@@ -93,6 +93,38 @@ just-in-time layer, so numerical code is written once.
 device. CUDA is the reference backend; a portable backend must exist for every
 kernel so that no feature is CUDA-only. A kernel without a portable fallback
 does not merge.
+
+### From Mitsuba 3 — a scene is *lowered*, not walked
+Read again at source level on 2026-12-28, at two commits four years apart. Both
+major architectural changes in that window were the same change: **a neutral
+intermediate layer appeared between the front end and the back ends, once there
+was more than one back end.** Their XML reader became a three-stage
+parse → transform → instantiate pipeline; their acceleration-structure building
+became a `SceneIR` that Embree, Metal, OptiX and the native builder all consume
+without any of them touching the scene graph.
+
+**Adopted, as the shape of the scene work:**
+
+1. The scene owns a **transform hierarchy**; a per-frame lowering pass produces
+   **flat draw items**; the renderer sees only the latter. Mitsuba's scene has
+   no hierarchy at all — flat vectors by category, one transform per shape,
+   reuse through instancing — which a game engine cannot copy, but which says
+   precisely where hierarchy belongs: it is an authoring and animation
+   structure.
+2. The scene format loads as **parse → transform → instantiate**, with the
+   intermediate form able to be **written back out**. That round trip is an
+   editor's save path, and it is far cheaper to design in than to retrofit onto
+   a loader that only loads.
+3. A **flattened, dotted-key parameter view** with dirty propagation that
+   notifies children before parents. That is a property inspector and an undo
+   model at once.
+
+**Consequence already identified:** `mua-assets` flattens glTF node hierarchies
+at *import*, which destroys exactly what animation needs. The flattening belongs
+in the lowering pass, per frame — a timing mistake rather than a design one, and
+cheaper to fix before a scene depends on it.
+
+Full notes: [study/teardowns/mitsuba3.md](https://github.com/MUAEngine/study/blob/main/teardowns/mitsuba3.md).
 
 ### From FluidX3D — memory-efficiency as a design constraint
 FluidX3D achieves its performance mainly by being ruthless about bytes per
